@@ -3,12 +3,16 @@
 #include <set>
 #include <utility>
 #include <vector>
+
+#include "IndexMinPQ.hpp"
+
 class Graph {
 public:
   int                                           V;
   std::vector<std::vector<std::pair<int, int>>> adj;
   void                                          dijkstra1(int s);
   void                                          dijkstra2(int s);
+  void                                          dijkstra4(int s);
   void                                          articulate_points();
   static constexpr int                          INF = 1e9;
 };
@@ -60,8 +64,27 @@ void Graph::dijkstra2(int s) {
   }
 }
 
+void Graph::dijkstra4(int s) {
+  std::vector<int> dist(V, INF);
+  dist[s] = 0;
 
+  IndexMinPQ pq(V);
+  pq.push(s, 0);
 
-void Graph::articulate_points(){
-  int Time = 0;
+  while (!pq.empty()) {
+    auto [d, u] = pq.pop_min();
+    for (auto& [w, v] : adj[u]) {
+      if (dist[u] + w >= dist[v]) {
+        continue;
+      }
+      dist[v] = dist[u] + w;
+      if (pq.contains(v)) {
+        pq.decrease_key(v, dist[v]);
+      } else {
+        pq.push(v, dist[v]);
+      }
+    }
+  }
 }
+
+void Graph::articulate_points() { int Time = 0; }
