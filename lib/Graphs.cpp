@@ -13,6 +13,7 @@ public:
   void                                          dijkstra1(int s);
   void                                          dijkstra2(int s);
   void                                          dijkstra4(int s);
+  void                                          bellman_ford(int s);
   void                                          articulate_points();
   static constexpr int                          INF = 1e9;
 };
@@ -82,6 +83,41 @@ void Graph::dijkstra4(int s) {
         pq.decrease_key(v, dist[v]);
       } else {
         pq.push(v, dist[v]);
+      }
+    }
+  }
+}
+
+void Graph::bellman_ford(int s) {
+  std::vector<int> dist(V, INF);
+  dist[s] = 0;
+
+  for (int i = 0; i < V - 1; ++i) {
+    int modified = false;
+    for (int u = 0; u < V; ++u) {
+      if (dist[u] != INF) {
+        for (auto& [w, v] : adj[u]) {
+          if (dist[v] <= dist[u] + w) {
+            continue;
+          }
+          dist[v]  = dist[u] + w;
+          modified = true;
+        }
+      }
+    }
+    if (!modified) {
+      break;
+    }
+  }
+
+  bool hasNegativeCycle = false;
+  for (auto u{0}; u < V && !hasNegativeCycle; ++u) {
+    if (dist[u] != INF) {
+      continue;
+    }
+    for (auto& [w, v] : adj[u]) {
+      if (dist[v] > dist[u] + w) {
+        hasNegativeCycle = true;
       }
     }
   }
